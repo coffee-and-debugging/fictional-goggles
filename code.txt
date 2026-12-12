@@ -37,3 +37,20 @@ logreg = Pipeline([("pre", pre),("clf", LogisticRegression(max_iter=1000))]).fit
 print("LogReg accuracy:", round(accuracy_score(y_val, logreg.predict(X_val)), 4))
 print(classification_report(y_val, logreg.predict(X_val), digits=3))
 
+
+
+
+
+
+
+
+from sklearn.metrics import average_precision_score, roc_auc_score, PrecisionRecallDisplay
+p_val = logreg.predict_proba(X_val)[:, 1]
+print("PR-AUC:", round(average_precision_score(y_val, p_val), 3),
+      "| ROC-AUC:", round(roc_auc_score(y_val, p_val), 3),
+      "| random PR-AUC:", round(y_val.mean(), 4))
+for t in [0.1, 0.5, 0.9]:
+    pred = (p_val >= t).astype(int)
+    tp = ((pred == 1) & (y_val == 1)).sum()
+    print(f"t={t}: precision={tp / pred.sum():.3f} recall={tp / y_val.sum():.3f} flagged={pred.sum()}")
+PrecisionRecallDisplay.from_predictions(y_val, p_val, name="LogReg");
