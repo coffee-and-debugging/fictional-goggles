@@ -11,3 +11,15 @@ X_train, X_val, y_train, y_val = train_test_split(
     X_trval, y_trval, test_size=0.25, stratify=y_trval, random_state=42)
 for name, part in [("train", y_train), ("val", y_val), ("test", y_test)]:
     print(f"{name}: {len(part)} rows, {part.sum()} fraud, {part.mean():.4%}")
+
+
+
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import StandardScaler
+pre = ColumnTransformer(
+    [("scale", StandardScaler(), ["Time", "Amount"])],
+    remainder="passthrough")
+Xt = pre.fit_transform(X_train)
+print(Xt.shape)
+print("Time/Amount mean:", Xt[:, :2].mean(axis=0).round(3))
+print("Time/Amount std: ", Xt[:, :2].std(axis=0).round(3))
