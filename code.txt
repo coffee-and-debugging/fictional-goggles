@@ -1,2 +1,13 @@
 print(df.groupby("Class")["Amount"].describe()[["mean", "50%", "max"]].round(2))
 print("duplicates:", df.duplicated().sum(), "| missing:", df.isna().sum().sum())
+
+
+from sklearn.model_selection import train_test_split
+X = df.drop(columns="Class")
+y = df["Class"]
+X_trval, X_test, y_trval, y_test = train_test_split(
+    X, y, test_size=0.20, stratify=y, random_state=42)
+X_train, X_val, y_train, y_val = train_test_split(
+    X_trval, y_trval, test_size=0.25, stratify=y_trval, random_state=42)
+for name, part in [("train", y_train), ("val", y_val), ("test", y_test)]:
+    print(f"{name}: {len(part)} rows, {part.sum()} fraud, {part.mean():.4%}")
