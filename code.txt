@@ -23,3 +23,17 @@ Xt = pre.fit_transform(X_train)
 print(Xt.shape)
 print("Time/Amount mean:", Xt[:, :2].mean(axis=0).round(3))
 print("Time/Amount std: ", Xt[:, :2].std(axis=0).round(3))
+
+
+from sklearn.pipeline import Pipeline
+from sklearn.dummy import DummyClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, classification_report
+
+dummy = DummyClassifier(strategy="most_frequent").fit(X_train, y_train)
+print("Dummy accuracy: ", round(accuracy_score(y_val, dummy.predict(X_val)), 4))
+
+logreg = Pipeline([("pre", pre),("clf", LogisticRegression(max_iter=1000))]).fit(X_train, y_train)
+print("LogReg accuracy:", round(accuracy_score(y_val, logreg.predict(X_val)), 4))
+print(classification_report(y_val, logreg.predict(X_val), digits=3))
+
