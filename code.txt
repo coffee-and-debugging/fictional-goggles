@@ -54,3 +54,21 @@ for t in [0.1, 0.5, 0.9]:
     tp = ((pred == 1) & (y_val == 1)).sum()
     print(f"t={t}: precision={tp / pred.sum():.3f} recall={tp / y_val.sum():.3f} flagged={pred.sum()}")
 PrecisionRecallDisplay.from_predictions(y_val, p_val, name="LogReg");
+
+
+
+
+
+
+
+import time
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+cv = StratifiedKFold(n_splits=3, shuffle=True, random_state=42)
+models = {"logreg": logreg,
+          "hgb": HistGradientBoostingClassifier(random_state=42),
+          "rf": RandomForestClassifier(n_estimators=100, max_samples=0.3, n_jobs=-1, random_state=42)}
+for name, model in models.items():
+    start = time.time()
+    s = cross_val_score(model, X_train, y_train, cv=cv, scoring="average_precision")
+    print(f"{name:7s} PR-AUC {s.mean():.3f} +/- {s.std():.3f}  folds={s.round(3)}  {time.time() - start:.0f}s")
