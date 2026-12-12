@@ -72,3 +72,21 @@ for name, model in models.items():
     start = time.time()
     s = cross_val_score(model, X_train, y_train, cv=cv, scoring="average_precision")
     print(f"{name:7s} PR-AUC {s.mean():.3f} +/- {s.std():.3f}  folds={s.round(3)}  {time.time() - start:.0f}s")
+
+
+
+
+
+    from sklearn.preprocessing import FunctionTransformer
+log_amount = Pipeline([("log", FunctionTransformer(np.log1p)), ("sc", StandardScaler())])
+variants = {
+    "baseline":   pre,
+    "log_amount": ColumnTransformer([("amt", log_amount, ["Amount"]),
+                                     ("time", StandardScaler(), ["Time"])], remainder="passthrough"),
+    "drop_time":  ColumnTransformer([("amt", StandardScaler(), ["Amount"]),
+                                     ("time", "drop", ["Time"])], remainder="passthrough")}
+for name, p in variants.items():
+    m = Pipeline([("pre", p), ("clf", LogisticRegression(max_iter=1000))])
+    s = cross_val_score(m, X_train, y_train, cv=cv, scoring="average_precision")
+    print(f"{name:10s} CV PR-AUC {s.mean():.3f}")
+
