@@ -1,0 +1,2 @@
+print(df.groupby("Class")["Amount"].describe()[["mean", "50%", "max"]].round(2))
+print("duplicates:", df.duplicated().sum(), "| missing:", df.isna().sum().sum())
