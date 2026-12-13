@@ -87,3 +87,26 @@ best_t = float(ts[costs.argmin()])
 
 print(f"best threshold={best_t}  cost={costs.min()} EUR  cost at 0.5={total_cost(y_val.values, p_val, 0.5)} EUR")
 json.dump({"threshold": best_t, "features": X_train.columns.tolist()}, open("config.json", "w"))
+
+
+
+
+
+
+
+
+
+
+from sklearn.metrics import average_precision_score, classification_report, confusion_matrix
+
+p_test = model.predict_proba(X_test)[:, 1]
+pred_test = (p_test >= best_t).astype(int)
+
+print("TEST PR-AUC:", round(average_precision_score(y_test, p_test), 3))
+print(classification_report(y_test, pred_test, digits=3))
+print(confusion_matrix(y_test, pred_test))
+
+sample = pd.concat([X_test[y_test == 1].head(5), X_test[y_test == 0].head(5)])
+sample.to_csv("sample_transactions.csv", index=False)
+
+print(model.predict_proba(sample)[:, 1].round(2))
