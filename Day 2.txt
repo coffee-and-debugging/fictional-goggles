@@ -59,3 +59,31 @@ joblib.dump(model, "fraud_model.joblib")
 reloaded = joblib.load("fraud_model.joblib")
 
 print("reload OK:" )
+
+
+
+
+
+
+
+
+
+
+COST_FN, COST_FP = 100, 5        # missed fraud ~ 100 EUR, manual review = 5 EUR
+
+def total_cost(y_true, proba, t):
+    pred = (proba >= t).astype(int)
+    fn = ((pred == 0) & (y_true == 1)).sum()
+    fp = ((pred == 1) & (y_true == 0)).sum()
+    return fn * COST_FN + fp * COST_FP
+
+p_val = model.predict_proba(X_val)[:, 1]
+
+ts = np.round(np.arange(0.01, 1.00, 0.01), 2)
+
+costs = np.array([total_cost(y_val.values, p_val, t) for t in ts])
+
+best_t = float(ts[costs.argmin()])
+
+print(f"best threshold={best_t}  cost={costs.min()} EUR  cost at 0.5={total_cost(y_val.values, p_val, 0.5)} EUR")
+json.dump({"threshold": best_t, "features": X_train.columns.tolist()}, open("config.json", "w"))
