@@ -16,6 +16,30 @@ print("fraud:", y_train.sum(), y_val.sum(), y_test.sum())
 
 
 
+from sklearn.ensemble import RandomForestClassifier
+from imblearn.pipeline import Pipeline as ImbPipeline
+from imblearn.over_sampling import SMOTE
+
+def rf(cw=None):
+    return RandomForestClassifier(n_estimators=100, max_samples=0.3, class_weight=cw, n_jobs=-1, random_state=42)
+
+candidates = {
+    "no_fix":       Pipeline([("pre", pre), ("clf", rf())]),
+    "class_weight": Pipeline([("pre", pre), ("clf", rf("balanced_subsample"))]),
+    "smote":        ImbPipeline([("pre", pre), ("smote", SMOTE(random_state=42)), ("clf", rf())])}
+
+for name, model in candidates.items():
+    start = time.time()
+    s = cross_val_score(model, X_train, y_train, cv=cv, scoring="average_precision")
+    
+    print(f"{name:12s} CV PR-AUC {s.mean():.3f} +/- {s.std():.3f}  {time.time() - start:.0f}s")
+
+
+
+
+
+
+
 
 
 pipe = candidates["class_weight"]
