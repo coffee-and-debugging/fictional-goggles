@@ -1,0 +1,14 @@
+import time, json, pandas as pd, numpy as np, joblib
+from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_score, GridSearchCV
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import Pipeline
+df = pd.read_csv("creditcard.csv")
+df = df.dropna(subset=["Class"])
+X = df.drop(columns="Class"); y = df["Class"]
+X_trval, X_test, y_trval, y_test = train_test_split(X, y, test_size=0.20, stratify=y, random_state=42)
+X_train, X_val, y_train, y_val = train_test_split(X_trval, y_trval, test_size=0.25, stratify=y_trval, random_state=42)
+pre = ColumnTransformer([("scale", StandardScaler(), ["Time", "Amount"])], remainder="passthrough")
+cv = StratifiedKFold(n_splits=3, shuffle=True, random_state=42)
+print(X_train.shape, X_val.shape, X_test.shape)
+print("fraud:", y_train.sum(), y_val.sum(), y_test.sum())

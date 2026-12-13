@@ -77,7 +77,8 @@ for name, model in models.items():
 
 
 
-    from sklearn.preprocessing import FunctionTransformer
+
+from sklearn.preprocessing import FunctionTransformer
 log_amount = Pipeline([("log", FunctionTransformer(np.log1p)), ("sc", StandardScaler())])
 variants = {
     "baseline":   pre,
